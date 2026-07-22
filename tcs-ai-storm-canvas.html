@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCS AI Storm Canvas — VoC & ROI Brainstorm Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080808; --panel:#141414; --panel2:#1C1C1C; --faint:rgba(255,255,255,.12);
+    --ink:#FFF; --body:#EAEAEA; --muted:#C4C4C4;
+    --orange:#F5A623; --orange-lt:#FFC85C; --blue:#57A6E8; --blue-lt:#9AD1FA; --green:#5ED396; --pink:#F27D9C;
+    --sticky-amber:#FFD26E; --sticky-blue:#8FCBFF; --sticky-green:#9BE8B8; --sticky-pink:#FFB3C7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--body);font-family:'Inter',-apple-system,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .display{font-family:'Poppins','Inter',Arial,sans-serif}
+  button{font-family:inherit}
+
+  .page{max-width:1280px;margin:0 auto;padding:0 22px 70px;position:relative;z-index:1}
+
+  .wave{position:fixed;inset:auto 0 0 0;height:220px;pointer-events:none;opacity:.3;z-index:0}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:26px 0 14px}
+  .tcs-mark{display:flex;align-items:center;gap:11px}
+  .tcs-word{font-family:'Poppins';font-weight:600;font-size:36px;letter-spacing:-1px;color:#fff;line-height:1}
+  .tcs-sub{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;line-height:1.3;color:#fff}
+  .roundel{display:flex;align-items:center;gap:8px}
+  .roundel .ring{width:38px;height:38px;border:2.5px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .roundel .ring span{font-family:'Poppins';font-weight:700;font-size:19px;color:#fff}
+  .roundel .word{font-family:'Poppins';font-weight:700;letter-spacing:.24em;font-size:12px;color:#fff}
+
+  .titlebar{padding:6px 0 18px}
+  h1{font-family:'Poppins';font-weight:500;font-size:clamp(26px,3.6vw,40px);color:#fff;line-height:1.12}
+  .titlebar .accent{color:var(--orange);font-family:'Poppins';font-size:clamp(15px,2vw,19px);margin-top:4px}
+  .titlebar .kicker{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue-lt);font-weight:700;margin-bottom:8px}
+
+  .tabs{display:flex;gap:8px;border-bottom:1px solid var(--faint);position:sticky;top:0;background:rgba(8,8,8,.94);backdrop-filter:blur(6px);z-index:50;padding-top:6px}
+  .tab{font-family:'Poppins';font-weight:600;font-size:14px;color:var(--muted);background:none;border:none;padding:13px 18px;cursor:pointer;border-bottom:3px solid transparent;display:flex;align-items:center;gap:8px}
+  .tab .step{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px}
+  .tab:hover{color:#fff}
+  .tab.active{color:var(--orange-lt);border-bottom-color:var(--orange)}
+  .board{display:none;padding-top:22px}
+  .board.active{display:block}
+
+  .board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .board-head h2{font-family:'Poppins';font-weight:600;font-size:21px;color:#fff}
+  .board-head p{color:var(--muted);font-size:13.5px;max-width:640px;margin-top:3px}
+  .board-head b{color:#fff}
+
+  .composer{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--faint);border-radius:14px;padding:10px 12px;margin-bottom:18px;flex-wrap:wrap}
+  .composer input[type=text]{flex:1;min-width:220px;background:var(--panel2);border:1px solid rgba(255,255,255,.16);border-radius:9px;color:#fff;font-size:14.5px;padding:11px 14px;outline:none;font-family:'Inter'}
+  .composer input[type=text]:focus{border-color:var(--orange)}
+  .composer input::placeholder{color:rgba(255,255,255,.42)}
+  .composer select{background:var(--panel2);border:1px solid rgba(255,255,255,.16);border-radius:9px;color:#fff;font-size:13.5px;padding:11px 10px;outline:none}
+  .swatches{display:flex;gap:6px}
+  .swatch{width:26px;height:26px;border-radius:7px;cursor:pointer;border:2px solid transparent}
+  .swatch.sel{border-color:#fff}
+  .add-btn{font-family:'Poppins';font-weight:600;font-size:14px;background:var(--orange);color:#161616;border:none;border-radius:999px;padding:11px 22px;cursor:pointer}
+  .add-btn:hover{background:var(--orange-lt)}
+
+  .sticky{width:100%;border-radius:4px 4px 14px 4px;padding:12px 12px 9px;color:#242424;box-shadow:0 5px 14px rgba(0,0,0,.45);position:relative;cursor:grab;transition:transform .15s;font-size:13.5px}
+  .sticky:active{cursor:grabbing}
+  .sticky:hover{transform:rotate(-.6deg) scale(1.015)}
+  .sticky::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%) rotate(-2deg);width:44px;height:13px;background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.08)}
+  .sticky .txt{font-family:'Caveat',cursive;font-weight:600;font-size:19px;line-height:1.25;outline:none;min-height:24px;word-wrap:break-word}
+  .sticky .txt:focus{background:rgba(255,255,255,.35);border-radius:5px}
+  .sticky .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .sticky .votes{display:flex;align-items:center;gap:4px}
+  .sticky .vbtn{border:none;background:rgba(0,0,0,.14);border-radius:99px;font-size:12px;font-weight:700;padding:3px 9px;cursor:pointer;color:#222}
+  .sticky .vbtn:hover{background:rgba(0,0,0,.24)}
+  .sticky .vdots{font-size:10px;letter-spacing:1.5px;color:#B3402E}
+  .sticky .del{border:none;background:none;cursor:pointer;font-size:14px;color:rgba(0,0,0,.4);padding:2px 5px}
+  .sticky .del:hover{color:#B3402E}
+  .sticky .roi-tag{position:absolute;top:8px;right:8px;font-family:'Poppins';font-weight:700;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.75);color:#fff}
+  .sticky.dragging{opacity:.45}
+
+  .lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .lane{background:var(--panel);border:1px solid var(--faint);border-radius:14px;padding:13px;min-height:340px;display:flex;flex-direction:column;gap:11px}
+  .lane.dragover{border-color:var(--orange);background:#191512}
+  .lane-head{display:flex;justify-content:space-between;align-items:center}
+  .lane-head h3{font-family:'Poppins';font-weight:600;font-size:13.5px;color:#fff;display:flex;align-items:center;gap:7px}
+  .lane-head .cnt{font-size:11.5px;font-weight:700;color:var(--bg);background:var(--blue-lt);border-radius:99px;padding:1px 8px}
+  .lane-head .ldot{width:9px;height:9px;border-radius:50%}
+  .lane .hint{border:1.5px dashed rgba(255,255,255,.18);border-radius:9px;color:rgba(255,255,255,.35);font-size:12px;text-align:center;padding:16px 8px}
+
+  .matrix-wrap{display:grid;grid-template-columns:1fr 280px;gap:14px}
+  .matrix{position:relative;background:var(--panel);border:1px solid var(--faint);border-radius:16px;height:620px;overflow:hidden;touch-action:none}
+  .matrix .axis-y,.matrix .axis-x{position:absolute;font-family:'Poppins';font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-lt)}
+  .axis-y{left:10px;top:50%;transform:rotate(-90deg) translateX(50%);transform-origin:left}
+  .axis-x{bottom:8px;left:50%;transform:translateX(-50%)}
+  .matrix .midv{position:absolute;left:50%;top:0;bottom:0;border-left:1.5px dashed rgba(255,255,255,.14)}
+  .matrix .midh{position:absolute;top:50%;left:0;right:0;border-top:1.5px dashed rgba(255,255,255,.14)}
+  .q-label{position:absolute;font-family:'Poppins';font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:99px;pointer-events:none}
+  .q-tl{top:12px;left:14px;background:rgba(94,211,150,.14);color:var(--green)}
+  .q-tr{top:12px;right:14px;background:rgba(245,166,35,.15);color:var(--orange-lt)}
+  .q-bl{bottom:36px;left:14px;background:rgba(255,255,255,.07);color:var(--muted)}
+  .q-br{bottom:36px;right:14px;background:rgba(87,166,232,.14);color:var(--blue-lt)}
+  .matrix .sticky{position:absolute;width:168px;cursor:grab}
+  .matrix .sticky .txt{font-size:17px}
+  .matrix-side{display:flex;flex-direction:column;gap:12px}
+  .side-card{background:var(--panel);border:1px solid var(--faint);border-radius:14px;padding:16px}
+  .side-card h3{font-family:'Poppins';font-weight:600;font-size:14px;color:#fff;margin-bottom:8px}
+  .side-card p{font-size:12.5px;color:var(--muted)}
+  .side-card b{color:#fff}
+  .roi-list{list-style:none;font-size:13px}
+  .roi-list li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.09)}
+  .roi-list .n{color:var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .roi-list .t{font-weight:700;white-space:nowrap}
+  .t-qw{color:var(--green)}.t-sb{color:var(--orange-lt)}.t-fi{color:var(--blue-lt)}.t-dp{color:var(--muted)}
+
+  .synth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .synth{background:var(--panel);border:1px solid var(--faint);border-radius:15px;padding:19px;min-height:170px}
+  .synth h3{font-family:'Poppins';font-weight:600;font-size:15px;color:#fff;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .synth .sub{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--blue-lt);font-weight:700;margin-bottom:10px}
+  .synth.hot .sub{color:var(--orange-lt)}
+  .synth ul{list-style:none;font-size:13.5px;color:var(--body)}
+  .synth li{padding:4px 0 4px 16px;position:relative}
+  .synth li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+  .synth.hot li::before{background:var(--orange)}
+  .synth li .vc{font-size:11px;font-weight:700;color:var(--orange-lt);margin-left:5px}
+  .synth .empty{color:rgba(255,255,255,.34);font-size:12.5px;border:1.5px dashed rgba(255,255,255,.16);border-radius:9px;padding:13px;text-align:center;list-style:none}
+  .actions{display:flex;gap:11px;margin-top:26px;flex-wrap:wrap}
+  .cta{font-family:'Poppins';font-weight:600;font-size:14px;padding:12px 25px;border-radius:999px;border:none;cursor:pointer}
+  .cta.primary{background:var(--orange);color:#161616}
+  .cta.primary:hover{background:var(--orange-lt)}
+  .cta.ghost{background:none;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+  .cta.ghost:hover{border-color:var(--orange);color:var(--orange-lt)}
+  button:focus-visible{outline:2.5px solid var(--blue-lt);outline-offset:2px}
+
+  footer{margin-top:44px;border-top:1px solid var(--faint);padding-top:15px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);flex-wrap:wrap;gap:8px}
+
+  @media (max-width:1000px){
+    .lanes{grid-template-columns:repeat(2,1fr)}
+    .matrix-wrap{grid-template-columns:1fr}
+    .synth-grid{grid-template-columns:1fr}
+    .matrix{height:520px}
+    .tab{padding:12px 10px;font-size:12.5px}
+  }
+  @media (max-width:620px){.lanes{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff;color:#1a1a1a}
+    .wave,.tabs,.composer,.actions,.board-head p,.sticky .del,.sticky .vbtn{display:none!important}
+    .board{display:block!important;page-break-after:always;padding-top:8px}
+    .lane,.synth,.side-card,.matrix{background:#fff;border-color:#999}
+    h1,h2,h3,.tcs-word,.tcs-sub,.roundel .word{color:#111!important}
+    .roundel .ring{border-color:#111}.roundel .ring span{color:#111}
+    .synth ul,.roi-list .n{color:#222}
+    .matrix{height:560px}
+  }
+</style>
+</head>
+<body>
+
+<svg class="wave" viewBox="0 0 1600 220" fill="none" preserveAspectRatio="none" aria-hidden="true">
+  <g stroke="#57A6E8" stroke-width="1">
+    <path d="M0,140 C300,40 520,200 800,110 C1080,20 1300,190 1600,90" opacity=".5"/>
+    <path d="M0,160 C300,60 520,212 800,130 C1080,40 1300,202 1600,110" opacity=".3"/>
+  </g>
+  <path d="M0,150 C300,50 520,206 800,120 C1080,30 1300,196 1600,100" stroke="#F5A623" stroke-width="2"/>
+</svg>
+
+<div class="page">
+
+<header>
+  <div class="tcs-mark">
+    <span class="tcs-word">tcs</span>
+    <span class="tcs-sub">Tata<br>Consultancy<br>Services</span>
+  </div>
+  <div class="roundel"><div class="ring"><span>T</span></div><div class="word">TATA</div></div>
+</header>
+
+<div class="titlebar">
+  <div class="kicker">AI Storm Canvas · Digital Sticky-Note Brainstorm</div>
+  <h1>Making AI real for enterprises</h1>
+  <div class="accent display">Voice of Customer → ROI-Mapped Opportunities → AI Canvas</div>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" onclick="showBoard(0,this)" role="tab"><span class="step">1</span>VoC Sticky Wall</button>
+  <button class="tab" onclick="showBoard(1,this)" role="tab"><span class="step">2</span>Opportunity &times; ROI Matrix</button>
+  <button class="tab" onclick="showBoard(2,this)" role="tab"><span class="step">3</span>AI Canvas (auto-built)</button>
+</nav>
+
+<!-- ============ BOARD 1 : VoC WALL ============ -->
+<div class="board active" id="board0">
+  <div class="board-head">
+    <div>
+      <h2 class="display">Voice of Customer — sticky wall</h2>
+      <p>Everyone contributes: type an input, pick a color, add it as a sticky. <b>Drag stickies between lanes</b> to re-categorise as themes emerge, tap <b>+1</b> to dot-vote, and edit any note by clicking its text.</p>
+    </div>
+  </div>
+
+  <div class="composer">
+    <input type="text" id="vocInput" placeholder="Capture a pain point, need, or verbatim quote… then press Enter" onkeydown="if(event.key==='Enter')addVoc()">
+    <select id="vocLane">
+      <option value="0">Pain Points</option>
+      <option value="1">Persona Needs</option>
+      <option value="2">Verbatim Quotes</option>
+      <option value="3">Operational Challenges</option>
+    </select>
+    <div class="swatches" id="vocSwatches"></div>
+    <button class="add-btn" onclick="addVoc()">+ Add sticky</button>
+  </div>
+
+  <div class="lanes" id="lanes"></div>
+</div>
+
+<!-- ============ BOARD 2 : ROI MATRIX ============ -->
+<div class="board" id="board1">
+  <div class="board-head">
+    <div>
+      <h2 class="display">Transformation opportunities — Impact &times; Effort</h2>
+      <p>Add each opportunity as a sticky, then <b>drag it onto the matrix</b>. Its quadrant sets the ROI classification automatically — <b style="color:var(--green)">Quick Wins</b> (high impact, low effort), <b style="color:var(--orange-lt)">Strategic Bets</b> (high impact, high effort), <b style="color:var(--blue-lt)">Fill-ins</b>, and <b>Deprioritise</b>.</p>
+    </div>
+  </div>
+
+  <div class="composer">
+    <input type="text" id="oppInput" placeholder="Name an AI / automation / IT-Infra / P2P opportunity… then press Enter" onkeydown="if(event.key==='Enter')addOpp()">
+    <div class="swatches" id="oppSwatches"></div>
+    <button class="add-btn" onclick="addOpp()">+ Add opportunity</button>
+  </div>
+
+  <div class="matrix-wrap">
+    <div class="matrix" id="matrix">
+      <span class="axis-y">Business impact &rarr;</span>
+      <span class="axis-x">Implementation effort &rarr;</span>
+      <div class="midv"></div><div class="midh"></div>
+      <span class="q-label q-tl">&#9889; Quick wins</span>
+      <span class="q-label q-tr">&#127919; Strategic bets</span>
+      <span class="q-label q-bl">Deprioritise</span>
+      <span class="q-label q-br">Fill-ins</span>
+    </div>
+    <div class="matrix-side">
+      <div class="side-card">
+        <h3>Live ROI shortlist</h3>
+        <p style="margin-bottom:8px">Ranked from the board — Quick Wins first, then Strategic Bets.</p>
+        <ul class="roi-list" id="roiList"><li><span class="n" style="color:rgba(255,255,255,.35)">Drag stickies onto the matrix…</span></li></ul>
+      </div>
+      <div class="side-card">
+        <h3>Facilitator prompt</h3>
+        <p>For each Quick Win ask: <b>what baseline metric moves, by how much, in how many weeks?</b> Note it on the sticky itself — that becomes the preliminary ROI line in the roadmap deliverable.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BOARD 3 : SYNTHESIS ============ -->
+<div class="board" id="board2">
+  <div class="board-head">
+    <div>
+      <h2 class="display">Strategic AI Canvas — synthesised live</h2>
+      <p>This canvas <b>builds itself</b> from the workshop: top-voted VoC stickies and ROI-classified opportunities flow in automatically, ranked by votes. Refine wording, then export via Print &rarr; PDF as the executive one-pager.</p>
+    </div>
+    <button class="cta ghost" onclick="synthesize()">&#8635; Refresh from boards</button>
+  </div>
+
+  <div class="synth-grid">
+    <div class="synth hot"><h3>Top Pain Points</h3><div class="sub">From VoC wall · by votes</div><ul id="s-pain"></ul></div>
+    <div class="synth"><h3>Persona Needs</h3><div class="sub">From VoC wall</div><ul id="s-needs"></ul></div>
+    <div class="synth"><h3>Customer Verbatims</h3><div class="sub">Voice of customer, unfiltered</div><ul id="s-quotes"></ul></div>
+    <div class="synth"><h3>Operational Challenges</h3><div class="sub">IT App · Infra · F&amp;A / P2P</div><ul id="s-ops"></ul></div>
+    <div class="synth hot"><h3>&#9889; Quick Wins</h3><div class="sub">High impact · low effort</div><ul id="s-qw"></ul></div>
+    <div class="synth hot"><h3>&#127919; Strategic Bets</h3><div class="sub">High impact · high effort</div><ul id="s-sb"></ul></div>
+    <div class="synth"><h3>Fill-ins &amp; Later</h3><div class="sub">Parked with rationale</div><ul id="s-park"></ul></div>
+    <div class="synth"><h3>Scope Guardrail</h3><div class="sub">Agreed boundaries</div>
+      <ul><li>Managed services &amp; transformation: IT App &amp; Infra</li><li>Functional: F&amp;A / Procure-to-Pay</li><li>Baseline cybersecurity — excluded (separate track)</li></ul>
+    </div>
+    <div class="synth"><h3>Next Steps</h3><div class="sub">Editable · 30-day plan</div>
+      <ul>
+        <li contenteditable="true">Owner + date for each Quick Win…</li>
+        <li contenteditable="true">Deep-dive session on top Strategic Bet…</li>
+        <li contenteditable="true">Circulate VoC report to sponsors…</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="cta primary" onclick="synthesize();window.print()">Print / export as executive PDF</button>
+    <button class="cta ghost" onclick="resetAll()">Reset entire board</button>
+  </div>
+</div>
+
+<footer>
+  <span>TCS · AI Storm Canvas — Executive Workshop</span>
+  <span>Human+AI innovation at scale</span>
+</footer>
+</div>
+
+<script>
+const COLORS = ['var(--sticky-amber)','var(--sticky-blue)','var(--sticky-green)','var(--sticky-pink)'];
+let vocSel = 0, oppSel = 0, uid = 0;
+
+const LANES = [
+  {name:'Pain Points', dot:'#F5A623'},
+  {name:'Persona Needs', dot:'#57A6E8'},
+  {name:'Verbatim Quotes', dot:'#5ED396'},
+  {name:'Operational Challenges', dot:'#F27D9C'}
+];
+
+const SEED_VOC = [
+  {lane:0,color:0,txt:'Invoice exceptions take 4+ days to clear',votes:3},
+  {lane:0,color:1,txt:'No single view of P2P cycle status',votes:2},
+  {lane:1,color:2,txt:'Procurement lead wants self-serve spend insights',votes:1},
+  {lane:2,color:0,txt:'&ldquo;We firefight tickets instead of preventing them&rdquo;',votes:2},
+  {lane:3,color:1,txt:'Infra patching windows disrupt month-end close',votes:1}
+];
+const SEED_OPP = [
+  {color:0,txt:'Agentic AI invoice-exception resolver',x:.22,y:.2,votes:0},
+  {color:1,txt:'Predictive incident prevention for infra',x:.68,y:.24,votes:0},
+  {color:2,txt:'GenAI knowledge assistant for service desk',x:.3,y:.62,votes:0}
+];
+
+function swatchBar(el, onPick){
+  COLORS.forEach((c,i)=>{
+    const s=document.createElement('div');
+    s.className='swatch'+(i===0?' sel':'');
+    s.style.background=c;
+    s.onclick=()=>{el.querySelectorAll('.swatch').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');onPick(i);};
+    el.appendChild(s);
+  });
+}
+function mkSticky(color, txt, votes){
+  const d=document.createElement('div');
+  d.className='sticky'; d.id='st'+(++uid); d.draggable=true;
+  d.style.background=COLORS[color];
+  d.innerHTML =
+    '<div class="txt" contenteditable="true" spellcheck="false">'+txt+'</div>'+
+    '<div class="foot"><span class="votes"><button class="vbtn" onclick="bump(this)">&#128077; +1</button><span class="vdots"></span></span>'+
+    '<button class="del" title="Remove" onclick="killSticky(this)">&#10005;</button></div>';
+  d.dataset.votes = votes||0;
+  paintVotes(d);
+  return d;
+}
+function killSticky(btn){ btn.closest('.sticky').remove(); renderRoi(); updateCounts(); }
+function paintVotes(st){ st.querySelector('.vdots').textContent='\u25CF'.repeat(Math.min(8,+st.dataset.votes)); }
+function bump(btn){ const st=btn.closest('.sticky'); st.dataset.votes=+st.dataset.votes+1; paintVotes(st); }
+
+const lanesEl=document.getElementById('lanes');
+LANES.forEach((l,i)=>{
+  const lane=document.createElement('div');
+  lane.className='lane'; lane.dataset.lane=i;
+  lane.innerHTML='<div class="lane-head"><h3><span class="ldot" style="background:'+l.dot+'"></span>'+l.name+'</h3><span class="cnt">0</span></div><div class="hint">Drop stickies here</div>';
+  lane.addEventListener('dragover',e=>{e.preventDefault();lane.classList.add('dragover');});
+  lane.addEventListener('dragleave',()=>lane.classList.remove('dragover'));
+  lane.addEventListener('drop',e=>{
+    e.preventDefault(); lane.classList.remove('dragover');
+    const st=document.getElementById(e.dataTransfer.getData('text'));
+    if(st){lane.appendChild(st);updateCounts();}
+  });
+  lanesEl.appendChild(lane);
+});
+function updateCounts(){
+  document.querySelectorAll('.lane').forEach(l=>{
+    const n=l.querySelectorAll('.sticky').length;
+    l.querySelector('.cnt').textContent=n;
+    l.querySelector('.hint').style.display=n?'none':'block';
+  });
+}
+function addVocSticky(laneIdx,color,txt,votes){
+  const st=mkSticky(color,txt,votes);
+  st.addEventListener('dragstart',e=>{e.dataTransfer.setData('text',st.id);st.classList.add('dragging');});
+  st.addEventListener('dragend',()=>st.classList.remove('dragging'));
+  document.querySelector('.lane[data-lane="'+laneIdx+'"]').appendChild(st);
+  updateCounts();
+}
+function addVoc(){
+  const inp=document.getElementById('vocInput');
+  const txt=inp.value.trim(); if(!txt)return;
+  addVocSticky(+document.getElementById('vocLane').value, vocSel, txt, 0);
+  inp.value=''; inp.focus();
+}
+
+const matrix=document.getElementById('matrix');
+function quadrant(x,y){
+  if(y< .5 && x< .5) return {t:'Quick win',cls:'t-qw',bg:'#1e7a4b'};
+  if(y< .5 && x>=.5) return {t:'Strategic bet',cls:'t-sb',bg:'#8a5d10'};
+  if(y>=.5 && x>=.5) return {t:'Fill-in',cls:'t-fi',bg:'#1f5d8c'};
+  return {t:'Deprioritise',cls:'t-dp',bg:'#4a4a4a'};
+}
+function addOppSticky(color,txt,relX,relY,votes){
+  const st=mkSticky(color,txt,votes);
+  st.draggable=false;
+  const tag=document.createElement('span'); tag.className='roi-tag'; st.appendChild(tag);
+  matrix.appendChild(st);
+  st.dataset.rx=relX; st.dataset.ry=relY;
+  placeOpp(st);
+  st.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.txt')||e.target.closest('button'))return;
+    e.preventDefault(); st.setPointerCapture(e.pointerId);
+    const r=matrix.getBoundingClientRect();
+    const move=ev=>{
+      st.dataset.rx=(ev.clientX-r.left)/r.width;
+      st.dataset.ry=(ev.clientY-r.top)/r.height;
+      placeOpp(st);
+    };
+    const up=()=>{st.removeEventListener('pointermove',move);st.removeEventListener('pointerup',up);renderRoi();};
+    st.addEventListener('pointermove',move); st.addEventListener('pointerup',up);
+  });
+  renderRoi();
+}
+function placeOpp(st){
+  const W=matrix.clientWidth, H=matrix.clientHeight;
+  const w=st.offsetWidth||168, h=st.offsetHeight||90;
+  const rx=+st.dataset.rx, ry=+st.dataset.ry;
+  const px=Math.max(4,Math.min(W-w-4, rx*W - w/2));
+  const py=Math.max(30,Math.min(H-h-30, ry*H - h/2));
+  st.style.left=px+'px'; st.style.top=py+'px';
+  const q=quadrant((px+w/2)/W,(py+h/2)/H);
+  const tag=st.querySelector('.roi-tag');
+  tag.textContent=q.t; tag.style.background=q.bg;
+  st.dataset.q=q.t; st.dataset.qcls=q.cls;
+}
+function addOpp(){
+  const inp=document.getElementById('oppInput');
+  const txt=inp.value.trim(); if(!txt)return;
+  addOppSticky(oppSel, txt, .5+(Math.random()*.14-.07), .5+(Math.random()*.14-.07), 0);
+  inp.value=''; inp.focus();
+}
+function renderRoi(){
+  const order={'Quick win':0,'Strategic bet':1,'Fill-in':2,'Deprioritise':3};
+  const items=[...matrix.querySelectorAll('.sticky')]
+    .map(s=>({txt:s.querySelector('.txt').textContent.trim(),q:s.dataset.q,cls:s.dataset.qcls}))
+    .sort((a,b)=>order[a.q]-order[b.q]);
+  const ul=document.getElementById('roiList');
+  ul.innerHTML = items.length
+    ? items.map(i=>'<li><span class="n">'+i.txt+'</span><span class="t '+i.cls+'">'+i.q+'</span></li>').join('')
+    : '<li><span class="n" style="color:rgba(255,255,255,.35)">Drag stickies onto the matrix…</span></li>';
+}
+
+function topOf(laneIdx, n){
+  return [...document.querySelectorAll('.lane[data-lane="'+laneIdx+'"] .sticky')]
+    .map(s=>({txt:s.querySelector('.txt').textContent.trim(),v:+s.dataset.votes}))
+    .sort((a,b)=>b.v-a.v).slice(0,n);
+}
+function fill(id, items, showVotes){
+  const ul=document.getElementById(id);
+  ul.innerHTML = items.length
+    ? items.map(i=>'<li>'+i.txt+(showVotes&&i.v?'<span class="vc">&#9650;'+i.v+'</span>':'')+'</li>').join('')
+    : '<li class="empty">No inputs yet — add stickies on boards 1 &amp; 2</li>';
+}
+function synthesize(){
+  fill('s-pain',  topOf(0,4), true);
+  fill('s-needs', topOf(1,4), true);
+  fill('s-quotes',topOf(2,4), false);
+  fill('s-ops',   topOf(3,4), true);
+  const byQ=q=>[...matrix.querySelectorAll('.sticky')].filter(s=>s.dataset.q===q)
+    .map(s=>({txt:s.querySelector('.txt').textContent.trim(),v:+s.dataset.votes})).sort((a,b)=>b.v-a.v);
+  fill('s-qw',byQ('Quick win'),true);
+  fill('s-sb',byQ('Strategic bet'),true);
+  fill('s-park',[...byQ('Fill-in'),...byQ('Deprioritise')],false);
+}
+
+function showBoard(i,btn){
+  document.querySelectorAll('.board').forEach((b,j)=>b.classList.toggle('active',i===j));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(i===2)synthesize();
+  if(i===1)setTimeout(()=>{matrix.querySelectorAll('.sticky').forEach(placeOpp);renderRoi();},60);
+}
+function resetAll(){
+  if(!confirm('Clear all stickies, votes and matrix positions?'))return;
+  document.querySelectorAll('.lane .sticky').forEach(s=>s.remove());
+  matrix.querySelectorAll('.sticky').forEach(s=>s.remove());
+  updateCounts(); renderRoi(); synthesize();
+}
+
+swatchBar(document.getElementById('vocSwatches'), i=>vocSel=i);
+swatchBar(document.getElementById('oppSwatches'), i=>oppSel=i);
+SEED_VOC.forEach(s=>addVocSticky(s.lane,s.color,s.txt,s.votes));
+SEED_OPP.forEach(s=>addOppSticky(s.color,s.txt,s.x,s.y,s.votes));
+synthesize();
+window.addEventListener('resize',()=>{matrix.querySelectorAll('.sticky').forEach(placeOpp);renderRoi();});
+</script>
+</body>
+</html>
